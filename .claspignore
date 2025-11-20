@@ -1,0 +1,39 @@
+# Ignore these files when pushing to Apps Script
+
+# Documentation
+*.md
+CURRENT_SESSION_STATUS.md
+FUNCTIONAL_ARCHITECTURE_ANALYSIS.md
+PROJECT_STATUS.md
+cursor_deep_analysis_and_improvement_of.md
+
+# Node modules (if using npm)
+node_modules/
+package-lock.json
+
+# Test files (optional - uncomment if you want to keep tests in Apps Script)
+# Tests.gs
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local test files (Node.js only - do NOT push to Apps Script)
+test-local.js
+*.local.js
+
+# Package files
+package.json
+package-lock.json
+yarn.lock
+
