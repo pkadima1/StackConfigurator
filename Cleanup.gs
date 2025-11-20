@@ -11,22 +11,21 @@
  **********************/
 
 /**
- * Removes the "Building Summary" heading element that creates a blank first page.
- * This heading appears in the Document tabs and causes content to start on page 2.
- * CRITICAL: This function must be called BEFORE any placeholder replacements to ensure
- * it catches the heading in its original state.
+ * Removes only leading empty paragraphs and page breaks that create blank first page.
+ * DOES NOT remove actual content headers like "Building Summary" or "Module Breakdown".
+ * These headers are part of the content and should be displayed in the PDF.
  * @param {GoogleAppsScript.Document.Body} body The document body.
  * @param {GoogleAppsScript.Document.Document} doc The document object (to check header/footer).
  */
 function removeBuildingSummaryHeading_(body, doc) {
-  Logger.log('=== STARTING AGGRESSIVE HEADING REMOVAL ===');
+  Logger.log('=== STARTING SMART CLEANUP (preserving content headers) ===');
   const numChildren = body.getNumChildren();
   Logger.log('Document has ' + numChildren + ' children');
   
-  // ULTRA-AGGRESSIVE APPROACH: Remove first 20 elements if they are headings, empty paragraphs, 
-  // page breaks, or contain "Building Summary" - basically clear everything before real content
+  // SMART APPROACH: Only remove truly empty elements (empty paragraphs, page breaks)
+  // KEEP actual content headers like "Building Summary - NAME" and "Module Breakdown"
   let removalCount = 0;
-  const maxRemovals = 20; // Safety limit
+  const maxRemovals = 10; // Safety limit
   
   while (body.getNumChildren() > 0 && removalCount < maxRemovals) {
     const firstChild = body.getChild(0);
@@ -42,33 +41,24 @@ function removeBuildingSummaryHeading_(body, doc) {
     else if (elementType === DocumentApp.ElementType.PARAGRAPH) {
       const paragraph = firstChild.asParagraph();
       const text = paragraph.getText().trim();
-      const heading = paragraph.getHeading();
-      const isHeading = (heading !== DocumentApp.ParagraphHeading.NORMAL);
       
-      // Remove if ANY of these conditions are true:
-      if (isHeading) {
-        shouldRemove = true;
-        reason = 'IS_HEADING (' + heading + ')';
-      } else if (text === '') {
+      // Only remove if it's truly empty or just whitespace/dashes
+      // DO NOT remove if it contains actual text like "Building Summary" or "Module Breakdown"
+      if (text === '') {
         shouldRemove = true;
         reason = 'EMPTY_PARAGRAPH';
-      } else if (text.match(/^Building Summary/i)) {
-        shouldRemove = true;
-        reason = 'CONTAINS_BUILDING_SUMMARY';
-      } else if (text.length < 3 && !hasRealContent_(paragraph)) {
-        shouldRemove = true;
-        reason = 'VERY_SHORT_TEXT';
-      } else if (text.match(/^[\s\-_]*$/)) {
+      } else if (text.match(/^[\s\-_]+$/)) {
+        // Only whitespace and dashes
         shouldRemove = true;
         reason = 'ONLY_WHITESPACE_OR_DASHES';
       } else {
-        // This looks like real content - stop removing
-        Logger.log('Element 0: PARAGRAPH - KEEPING (real content): "' + text.substring(0, 50) + '"');
+        // This has actual text content - KEEP IT
+        Logger.log('Element 0: PARAGRAPH - KEEPING (has content): "' + text.substring(0, 80) + '"');
         break;
       }
       
       if (shouldRemove) {
-        Logger.log('Element 0: PARAGRAPH - REMOVING (' + reason + '): "' + text.substring(0, 50) + '"');
+        Logger.log('Element 0: PARAGRAPH - REMOVING (' + reason + ')');
       }
     }
     else if (elementType === DocumentApp.ElementType.TABLE) {
@@ -85,18 +75,6 @@ function removeBuildingSummaryHeading_(body, doc) {
     // Remove the element if marked for removal
     if (shouldRemove) {
       try {
-        // Try to clear paragraph content first
-        if (elementType === DocumentApp.ElementType.PARAGRAPH) {
-          const para = firstChild.asParagraph();
-          try {
-            para.setHeading(DocumentApp.ParagraphHeading.NORMAL);
-            para.clear();
-          } catch (e) {
-            Logger.log('  Could not clear paragraph: ' + e.message);
-          }
-        }
-        
-        // Remove the element
         firstChild.removeFromParent();
         removalCount++;
         Logger.log('  -> Removed successfully (total removed: ' + removalCount + ')');
@@ -107,17 +85,8 @@ function removeBuildingSummaryHeading_(body, doc) {
     }
   }
   
-  Logger.log('Removed ' + removalCount + ' leading elements');
+  Logger.log('Removed ' + removalCount + ' leading empty elements');
   Logger.log('Remaining children: ' + body.getNumChildren());
-  
-  // BACKUP: Text replacement to catch any remaining instances
-  // This runs on whatever is left in the document
-  Logger.log('Applying text replacement as backup');
-  try {
-    body.replaceText('Building Summary', '');
-  } catch (e) {
-    Logger.log('Text replacement failed: ' + e.message);
-  }
   
   // Show what's left at the start of the document
   if (body.getNumChildren() > 0) {
@@ -130,7 +99,7 @@ function removeBuildingSummaryHeading_(body, doc) {
     }
   }
   
-  Logger.log('=== HEADING REMOVAL COMPLETE ===');
+  Logger.log('=== SMART CLEANUP COMPLETE ===');
 }
 
 /**********************

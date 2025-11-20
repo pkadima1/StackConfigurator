@@ -9,7 +9,7 @@
 /**********************
  * DOCUMENT SETTINGS
  **********************/
-const IMAGE_MAX_WIDTH = 480; // Larger image for better visual impact and building detail
+const IMAGE_MAX_WIDTH = 580; // Larger image for better visual impact and building detail
 
 /**********************
  * PDF GENERATION
@@ -45,10 +45,9 @@ function createPdfFromTemplate_(buildingName, lineItems, totals, imageBlob) {
   Logger.log('Document copy created: ' + copyFile.getUrl());
   Logger.log('Document ID: ' + copyFile.getId());
 
-  // 3a. CRITICAL: Remove "Building Summary" heading FIRST (before any replacements)
-  // This must happen before placeholder replacement to catch heading in original state
-  // The heading creates a blank first page in the PDF
-  Logger.log('Step 3a: Removing Building Summary heading (BEFORE placeholder replacement)');
+  // 3a. Remove only leading empty paragraphs and page breaks
+  // This cleanup preserves actual content headers like "Building Summary" and "Module Breakdown"
+  Logger.log('Step 3a: Cleaning up leading empty elements (preserving content headers)');
   removeBuildingSummaryHeading_(body, doc);
 
   // 4. Replace simple text placeholders (check both {{}} and (()) formats)

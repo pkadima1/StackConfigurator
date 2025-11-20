@@ -64,6 +64,7 @@ function formatDocumentLayout_(body) {
  */
 function isSectionHeader_(text) {
   const headerPatterns = [
+    /^Building Summary/i,         // Top header: "Building Summary - NAME"
     /^Module Breakdown$/i,
     /^Module Breakdown:/i,
     /^Totals$/i,

@@ -23,10 +23,10 @@ const OUTPUT_FOLDER_ID = '1reg_AWIpRW9XX8e7oAcFeOtEGwPz-tIu'; // 'Stack Modular'
 /**********************
  * DOCUMENT SETTINGS
  **********************/
-const DOC_MARGIN_TOP = 20;     // Points (72 = 1 inch)
-const DOC_MARGIN_BOTTOM = 20;
-const DOC_MARGIN_LEFT = 40;
-const DOC_MARGIN_RIGHT = 40;
+const DOC_MARGIN_TOP = 36;     // Points (72 = 1 inch, 36 = 0.5 inch)
+const DOC_MARGIN_BOTTOM = 36;  // Reduced for better space usage
+const DOC_MARGIN_LEFT = 54;    // Points (0.75 inch) - professional look
+const DOC_MARGIN_RIGHT = 54;   // Balanced left-right margins
 
 /**********************
  * SPACING & FORMATTING
@@ -39,13 +39,13 @@ const PARAGRAPH_SPACING_AFTER = 6;       // Spacing after paragraphs
 const PARAGRAPH_SPACING_SECTION = 12;    // Spacing after section headers
 
 // Section spacing (follows Google Docs heading structure)
-const SPACING_BEFORE_HEADING = 12;       // Space before heading (section separation)
-const SPACING_AFTER_HEADING = 6;         // Space after heading (before content)
+const SPACING_BEFORE_HEADING = 8;        // Space before heading (reduced for compact layout)
+const SPACING_AFTER_HEADING = 4;         // Space after heading (minimal, before content)
 const SPACING_TABLE_BEFORE = 6;          // Space before tables (compact)
 const SPACING_TABLE_AFTER = 12;          // Space after tables (section separation)
 const SPACING_IMAGE_BEFORE = 12;         // Space before images (visual separation)
 const SPACING_IMAGE_AFTER = 12;          // Space after images (visual separation)
-const SPACING_TOTALS_ITEM = 4;           // Space between totals lines
+const SPACING_TOTALS_ITEM = 3;           // Space between totals lines (compact)
 
 // Font sizes (simple, readable)
 const FONT_SIZE_NORMAL = 11;             // Normal body text (Google Docs default)
@@ -71,4 +71,51 @@ const MAX_MODULE_QUANTITY = 100; // Maximum modules per type allowed
 const INPUT_BUILDING_NAME_CELL = 'B1';
 const INPUT_QUANTITY_ROW = 4;        // Row 4
 const INPUT_QUANTITY_COLUMNS = ['A', 'B', 'C', 'D', 'E']; // Columns A-E
+
+/**********************
+ * GEMINI AI INTEGRATION
+ * Premium building visualization using Google's Gemini 2.5 Flash API
+ **********************/
+
+// API Configuration
+const GEMINI_API_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const GEMINI_MODEL_NAME = 'gemini-2.0-flash-exp';  // Latest Gemini 2.0 Flash model
+
+// Image Generation Settings
+const GEMINI_IMAGE_WIDTH = 1200;      // High resolution for professional output
+const GEMINI_IMAGE_HEIGHT = 800;      // 3:2 aspect ratio (landscape)
+const GEMINI_MAX_RETRIES = 2;         // API retry attempts on failure
+const GEMINI_TIMEOUT = 30000;         // 30 second timeout for API calls
+
+// Feature Toggle
+const USE_GEMINI_PREMIUM = false;     // Set to true to use Gemini by default (requires API key)
+
+/**
+ * Retrieves the Gemini API key from Script Properties.
+ * This keeps the API key secure and out of the source code.
+ * 
+ * To set your API key:
+ * 1. Go to: https://aistudio.google.com/app/apikey
+ * 2. Create a new API key
+ * 3. In Apps Script Editor: Project Settings > Script Properties
+ * 4. Add property: GEMINI_API_KEY = your_api_key_here
+ * 
+ * @returns {string|null} The API key, or null if not configured
+ */
+function getGeminiApiKey() {
+  try {
+    const properties = PropertiesService.getScriptProperties();
+    const apiKey = properties.getProperty('GEMINI_API_KEY');
+    
+    if (!apiKey || apiKey.trim() === '') {
+      Logger.log('Warning: GEMINI_API_KEY not configured in Script Properties');
+      return null;
+    }
+    
+    return apiKey;
+  } catch (e) {
+    Logger.log('Error retrieving Gemini API key: ' + e.message);
+    return null;
+  }
+}
 
