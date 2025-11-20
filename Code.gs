@@ -204,42 +204,74 @@ function showGeminiSettings() {
 
 /**
  * Tests the Gemini API connection and displays the result to the user.
+ * This version works when called from the spreadsheet menu.
  */
 function testGeminiConnectionMenu() {
-  const ui = SpreadsheetApp.getUi();
+  try {
+    const ui = SpreadsheetApp.getUi();
+    
+    if (!isGeminiAvailable()) {
+      ui.alert(
+        'API Not Configured',
+        'Please configure your Gemini API key first using "Configure Gemini API" option.',
+        ui.ButtonSet.OK
+      );
+      return;
+    }
+    
+    ui.showSidebar(
+      HtmlService.createHtmlOutput('<p>Testing Gemini API connection... Please wait.</p>').setHeight(50)
+    );
+    
+    const success = testGeminiConnection();
+    
+    if (success) {
+      ui.alert(
+        '✅ Connection Successful',
+        'Gemini API is working correctly!\n\n' +
+        'You can now generate premium AI-powered building visualizations.',
+        ui.ButtonSet.OK
+      );
+    } else {
+      ui.alert(
+        '❌ Connection Failed',
+        'Could not connect to Gemini API.\n\n' +
+        'Please check:\n' +
+        '1. Your API key is correct\n' +
+        '2. You have API quota available\n' +
+        '3. Your network connection is working\n\n' +
+        'Check Execution logs for details:\nExtensions → Apps Script → Executions',
+        ui.ButtonSet.OK
+      );
+    }
+  } catch (e) {
+    Logger.log('Error in testGeminiConnectionMenu: ' + e.message);
+    // If UI not available, just log
+    if (e.message.includes('getUi')) {
+      Logger.log('Note: This function must be run from the spreadsheet menu, not the editor');
+    }
+  }
+}
+
+/**
+ * Direct test function that can be run from Apps Script editor.
+ * Use this for debugging - no UI, just logs.
+ */
+function testGeminiConnectionDirect() {
+  Logger.log('=== DIRECT API TEST (No UI) ===');
   
   if (!isGeminiAvailable()) {
-    ui.alert(
-      'API Not Configured',
-      'Please configure your Gemini API key first using "Configure Gemini API" option.',
-      ui.ButtonSet.OK
-    );
-    return;
+    Logger.log('❌ FAIL: No API key configured');
+    return false;
   }
-  
-  ui.showSidebar(
-    HtmlService.createHtmlOutput('<p>Testing Gemini API connection... Please wait.</p>').setHeight(50)
-  );
   
   const success = testGeminiConnection();
   
   if (success) {
-    ui.alert(
-      '✅ Connection Successful',
-      'Gemini API is working correctly!\n\n' +
-      'You can now generate premium AI-powered building visualizations.',
-      ui.ButtonSet.OK
-    );
+    Logger.log('✅ SUCCESS: Gemini API connection working!');
   } else {
-    ui.alert(
-      '❌ Connection Failed',
-      'Could not connect to Gemini API.\n\n' +
-      'Please check:\n' +
-      '1. Your API key is correct\n' +
-      '2. You have API quota available\n' +
-      '3. Your network connection is working\n\n' +
-      'Check Execution logs for details.',
-      ui.ButtonSet.OK
-    );
+    Logger.log('❌ FAIL: Gemini API connection failed. Check logs above for details.');
   }
+  
+  return success;
 }

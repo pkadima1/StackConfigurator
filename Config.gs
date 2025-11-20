@@ -79,7 +79,12 @@ const INPUT_QUANTITY_COLUMNS = ['A', 'B', 'C', 'D', 'E']; // Columns A-E
 
 // API Configuration
 const GEMINI_API_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
-const GEMINI_MODEL_NAME = 'gemini-2.0-flash-exp';  // Latest Gemini 2.0 Flash model
+const GEMINI_MODEL_NAME = 'gemini-2.5-flash-image';  // Gemini 2.5 Flash with native image generation support
+
+// Image Generation with Imagen 3
+const IMAGEN_API_ENDPOINT = 'https://us-central1-aiplatform.googleapis.com/v1/projects/';
+const IMAGEN_MODEL = 'imagegeneration@006';  // Imagen 3 model
+const USE_IMAGEN_FOR_IMAGES = false;  // Set to true when you have Imagen access
 
 // Image Generation Settings
 const GEMINI_IMAGE_WIDTH = 1200;      // High resolution for professional output
