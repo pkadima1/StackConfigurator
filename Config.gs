@@ -16,17 +16,17 @@ const INPUT_SHEET = 'Input';
  * TEMPLATE & FOLDER IDs
  * --- UPDATE THESE WITH YOUR ACTUAL IDs ---
  **********************/
-const DOC_TEMPLATE_ID = '1lbCqJCYEEe7GY53AL2BgQUBpsh7Rqw_ebO4LG1OmWSk'; // Stack_Building_Template Doc ID
-const SLIDES_TEMPLATE_ID = '1TuEpurAWIobgfOKnjzZZUSL4O9oUXeaKBo5PSqI6tRo'; // Stack_Building_Slide_Template ID
-const OUTPUT_FOLDER_ID = '1reg_AWIpRW9XX8e7oAcFeOtEGwPz-tIu'; // 'Stack Modular' Folder ID
+const DOC_TEMPLATE_ID = 'XXX'; // Stack_Building_Template Doc ID
+const SLIDES_TEMPLATE_ID = 'XXX'; // Stack_Building_Slide_Template ID
+const OUTPUT_FOLDER_ID = 'XXX'; // 'Stack Modular' Folder ID
 
 /**********************
  * DOCUMENT SETTINGS
  **********************/
-const DOC_MARGIN_TOP = 36;     // Points (72 = 1 inch, 36 = 0.5 inch)
-const DOC_MARGIN_BOTTOM = 36;  // Reduced for better space usage
-const DOC_MARGIN_LEFT = 54;    // Points (0.75 inch) - professional look
-const DOC_MARGIN_RIGHT = 54;   // Balanced left-right margins
+const DOC_MARGIN_TOP = 24;     // Reduced margins for single-page fit (72 = 1 inch)
+const DOC_MARGIN_BOTTOM = 24;  // Reduced for single-page fit
+const DOC_MARGIN_LEFT = 36;    // Reduced margins (0.5 inch) for more content space
+const DOC_MARGIN_RIGHT = 36;   // Reduced margins for single-page fit
 
 /**********************
  * SPACING & FORMATTING
@@ -35,16 +35,16 @@ const DOC_MARGIN_RIGHT = 54;   // Balanced left-right margins
 
 // Paragraph spacing (simple and consistent)
 const PARAGRAPH_SPACING_NORMAL = 0;      // Standard paragraph spacing
-const PARAGRAPH_SPACING_AFTER = 6;       // Spacing after paragraphs
-const PARAGRAPH_SPACING_SECTION = 12;    // Spacing after section headers
+const PARAGRAPH_SPACING_AFTER = 4;       // Reduced spacing after paragraphs
+const PARAGRAPH_SPACING_SECTION = 8;     // Reduced spacing after section headers
 
 // Section spacing (follows Google Docs heading structure)
-const SPACING_BEFORE_HEADING = 8;        // Space before heading (reduced for compact layout)
-const SPACING_AFTER_HEADING = 4;         // Space after heading (minimal, before content)
+const SPACING_BEFORE_HEADING = 6;        // Further reduced for single-page fit
+const SPACING_AFTER_HEADING = 3;         // Minimal space after heading
 const SPACING_TABLE_BEFORE = 6;          // Space before tables (compact)
-const SPACING_TABLE_AFTER = 12;          // Space after tables (section separation)
-const SPACING_IMAGE_BEFORE = 12;         // Space before images (visual separation)
-const SPACING_IMAGE_AFTER = 12;          // Space after images (visual separation)
+const SPACING_TABLE_AFTER = 8;           // Reduced spacing after tables for single-page fit
+const SPACING_IMAGE_BEFORE = 6;          // Reduced spacing before images for single-page fit
+const SPACING_IMAGE_AFTER = 6;           // Reduced spacing after images for single-page fit
 const SPACING_TOTALS_ITEM = 3;           // Space between totals lines (compact)
 
 // Font sizes (simple, readable)
@@ -87,8 +87,8 @@ const IMAGEN_MODEL = 'imagegeneration@006';  // Imagen 3 model
 const USE_IMAGEN_FOR_IMAGES = false;  // Set to true when you have Imagen access
 
 // Image Generation Settings
-const GEMINI_IMAGE_WIDTH = 1200;      // High resolution for professional output
-const GEMINI_IMAGE_HEIGHT = 800;      // 3:2 aspect ratio (landscape)
+const GEMINI_IMAGE_WIDTH = 800;       // Reduced resolution for single-page PDF fit
+const GEMINI_IMAGE_HEIGHT = 533;      // 3:2 aspect ratio (landscape) - proportionally reduced
 const GEMINI_MAX_RETRIES = 2;         // API retry attempts on failure
 const GEMINI_TIMEOUT = 30000;         // 30 second timeout for API calls
 

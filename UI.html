@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #F7F9FB;
+      color: #1F2933;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #0B6A53 0%, #0D8A6B 100%);
+      color: white;
+      padding: 20px;
+      margin: -20px -20px 20px -20px;
+      border-radius: 0;
+    }
+    
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    
+    .header .subtitle {
+      font-size: 13px;
+      opacity: 0.9;
+      color: #E0F2E8;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      font-weight: 600;
+      color: #1F2933;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #E5E9F0;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+      background: white;
+    }
+    
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #0B6A53;
+      box-shadow: 0 0 0 3px rgba(11, 106, 83, 0.1);
+    }
+    
+    .module-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    
+    .module-input {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      border: 2px solid #E5E9F0;
+      transition: all 0.3s;
+    }
+    
+    .module-input:hover {
+      border-color: #0B6A53;
+      box-shadow: 0 2px 8px rgba(11, 106, 83, 0.1);
+    }
+    
+    .module-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .module-color {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 2px solid white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    
+    .module-input input {
+      margin-top: 5px;
+    }
+    
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    
+    button {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      background: #0B6A53;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #0D8A6B;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(11, 106, 83, 0.3);
+    }
+    
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    
+    .btn-secondary {
+      background: #4A90E2;
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #357ABD;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+    }
+    
+    .btn-secondary:disabled {
+      background: #CBD5E1;
+      color: #94A3B8;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .status-message {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: none;
+    }
+    
+    .status-success {
+      background: #D1FAE5;
+      color: #065F46;
+      border: 1px solid #6EE7B7;
+    }
+    
+    .status-success a {
+      color: #0B6A53;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .status-success a:hover {
+      text-decoration: underline;
+    }
+    
+    .pdf-link-button {
+      display: inline-block;
+      padding: 14px 28px;
+      background: #0B6A53;
+      color: white !important;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.3s;
+      box-shadow: 0 2px 6px rgba(11, 106, 83, 0.3);
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    
+    .pdf-link-button:hover {
+      background: #0D8A6B;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(11, 106, 83, 0.4);
+      text-decoration: none;
+      color: white !important;
+    }
+    
+    .pdf-link-button:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(11, 106, 83, 0.3);
+    }
+    
+    .pdf-link-button:visited {
+      color: white !important;
+    }
+    
+    .status-error {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
+    }
+    
+    .status-info {
+      background: #DBEAFE;
+      color: #1E40AF;
+      border: 1px solid #93C5FD;
+    }
+    
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 10px;
+      color: #0B6A53;
+      font-size: 13px;
+    }
+    
+    .loading.show {
+      display: block;
+    }
+    
+    .help-text {
+      font-size: 12px;
+      color: #64748B;
+      margin-top: 5px;
+    }
+    
+    .divider {
+      height: 1px;
+      background: #E5E9F0;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🏗️ Stack Modular</h1>
+    <div class="subtitle">Building Configuration</div>
+  </div>
+  
+  <form id="configForm">
+    <div class="form-group">
+      <label for="buildingName">Building Name</label>
+      <input 
+        type="text" 
+        id="buildingName" 
+        name="buildingName" 
+        placeholder="Enter building name"
+        required
+      >
+      <div class="help-text">This will appear in the generated PDF report</div>
+    </div>
+    
+    <div class="form-group">
+      <label>Module Quantities</label>
+      <div class="help-text" style="margin-bottom: 10px;">Enter quantity for each module type (0-100)</div>
+      <div class="module-inputs">
+        <div class="module-input">
+          <div class="module-label">
+            <div class="module-color" style="background: #4A90E2;"></div>
+            <label for="moduleA">Module A</label>
+          </div>
+          <input 
+            type="number" 
+            id="moduleA" 
+            name="moduleA" 
+            min="0" 
+            max="100" 
+            value="0"
+            required
+          >
+        </div>
+        
+        <div class="module-input">
+          <div class="module-label">
+            <div class="module-color" style="background: #7ED321;"></div>
+            <label for="moduleB">Module B</label>
+          </div>
+          <input 
+            type="number" 
+            id="moduleB" 
+            name="moduleB" 
+            min="0" 
+            max="100" 
+            value="0"
+            required
+          >
+        </div>
+        
+        <div class="module-input">
+          <div class="module-label">
+            <div class="module-color" style="background: #F5A623;"></div>
+            <label for="moduleC">Module C</label>
+          </div>
+          <input 
+            type="number" 
+            id="moduleC" 
+            name="moduleC" 
+            min="0" 
+            max="100" 
+            value="0"
+            required
+          >
+        </div>
+        
+        <div class="module-input">
+          <div class="module-label">
+            <div class="module-color" style="background: #BD10E0;"></div>
+            <label for="moduleD">Module D</label>
+          </div>
+          <input 
+            type="number" 
+            id="moduleD" 
+            name="moduleD" 
+            min="0" 
+            max="100" 
+            value="0"
+            required
+          >
+        </div>
+        
+        <div class="module-input">
+          <div class="module-label">
+            <div class="module-color" style="background: #50E3C2;"></div>
+            <label for="moduleE">Module E</label>
+          </div>
+          <input 
+            type="number" 
+            id="moduleE" 
+            name="moduleE" 
+            min="0" 
+            max="100" 
+            value="0"
+            required
+          >
+        </div>
+      </div>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <div class="button-group">
+      <button type="button" class="btn-primary" onclick="generatePDF(false)">
+        📄 Generate PDF (Standard)
+      </button>
+      <button type="button" class="btn-secondary" id="premiumBtn" onclick="generatePDF(true)">
+        ✨ Generate PDF (Premium AI)
+      </button>
+    </div>
+    
+    <div class="loading" id="loading">
+      ⏳ Generating PDF... Please wait.
+    </div>
+    
+    <div class="status-message" id="statusMessage"></div>
+    <div id="pdfButtonContainer" style="display: none; margin-top: 15px; text-align: center;"></div>
+  </form>
+  
+  <script>
+    // Load current values from sheet when UI opens
+    window.onload = function() {
+      google.script.run
+        .withSuccessHandler(loadDataSuccess)
+        .withFailureHandler(showError)
+        .loadCurrentInputData();
+      
+      // Check if Premium AI is available
+      google.script.run
+        .withSuccessHandler(function(isAvailable) {
+          if (!isAvailable) {
+            document.getElementById('premiumBtn').disabled = true;
+            document.getElementById('premiumBtn').title = 'Configure Gemini API key first';
+          }
+        })
+        .isGeminiAvailable();
+    };
+    
+    function loadDataSuccess(data) {
+      if (data) {
+        document.getElementById('buildingName').value = data.buildingName || '';
+        document.getElementById('moduleA').value = data.moduleA || 0;
+        document.getElementById('moduleB').value = data.moduleB || 0;
+        document.getElementById('moduleC').value = data.moduleC || 0;
+        document.getElementById('moduleD').value = data.moduleD || 0;
+        document.getElementById('moduleE').value = data.moduleE || 0;
+      }
+    }
+    
+    function generatePDF(usePremium) {
+      // Hide previous messages
+      hideStatus();
+      
+      // Validate form
+      if (!validateForm()) {
+        return;
+      }
+      
+      // Show loading
+      document.getElementById('loading').classList.add('show');
+      
+      // Get form data
+      const formData = {
+        buildingName: document.getElementById('buildingName').value.trim(),
+        moduleA: parseInt(document.getElementById('moduleA').value) || 0,
+        moduleB: parseInt(document.getElementById('moduleB').value) || 0,
+        moduleC: parseInt(document.getElementById('moduleC').value) || 0,
+        moduleD: parseInt(document.getElementById('moduleD').value) || 0,
+        moduleE: parseInt(document.getElementById('moduleE').value) || 0
+      };
+      
+      // Save to sheet and generate PDF
+      google.script.run
+        .withSuccessHandler(function(result) {
+          document.getElementById('loading').classList.remove('show');
+          if (result.success) {
+            let message = 'PDF generated successfully! ' + result.message;
+            showSuccess(message);
+            
+            // Show PDF button separately for better visibility
+            if (result.pdfUrl) {
+              const pdfName = result.pdfName || 'View PDF';
+              const pdfButtonContainer = document.getElementById('pdfButtonContainer');
+              pdfButtonContainer.innerHTML = '<a href="' + result.pdfUrl + '" target="_blank" class="pdf-link-button">📄 Open PDF: ' + pdfName + '</a>';
+              pdfButtonContainer.style.display = 'block';
+            }
+          } else {
+            showError(result.error || 'PDF generation failed');
+            document.getElementById('pdfButtonContainer').style.display = 'none';
+          }
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('loading').classList.remove('show');
+          showError(error.message || 'An error occurred');
+          document.getElementById('pdfButtonContainer').style.display = 'none';
+        })
+        .saveInputDataAndGeneratePDF(formData, usePremium);
+    }
+    
+    function validateForm() {
+      const buildingName = document.getElementById('buildingName').value.trim();
+      if (!buildingName) {
+        showError('Please enter a building name');
+        return false;
+      }
+      
+      const modules = ['A', 'B', 'C', 'D', 'E'];
+      let hasAtLeastOne = false;
+      
+      for (let module of modules) {
+        const value = parseInt(document.getElementById('module' + module).value) || 0;
+        if (value < 0 || value > 100) {
+          showError(`Module ${module} quantity must be between 0 and 100`);
+          return false;
+        }
+        if (value > 0) {
+          hasAtLeastOne = true;
+        }
+      }
+      
+      if (!hasAtLeastOne) {
+        showError('Please enter at least one module quantity (greater than 0)');
+        return false;
+      }
+      
+      return true;
+    }
+    
+    function showSuccess(message) {
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.className = 'status-message status-success';
+      statusEl.textContent = message;
+      statusEl.style.display = 'block';
+    }
+    
+    function showError(message) {
+      const statusEl = document.getElementById('statusMessage');
+      statusEl.className = 'status-message status-error';
+      statusEl.textContent = message;
+      statusEl.style.display = 'block';
+    }
+    
+    function hideStatus() {
+      document.getElementById('statusMessage').style.display = 'none';
+      document.getElementById('pdfButtonContainer').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
+

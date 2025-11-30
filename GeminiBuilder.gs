@@ -135,7 +135,7 @@ ARCHITECTURAL REQUIREMENTS:
    - Add depth with realistic shadows and highlights
 4. MATERIALS: Clean, modern materials with slight metallic finish
 5. LIGHTING: Natural daylight from upper-left, creating realistic shadows
-6. CONTEXT: Include ground line/foundation, clean sky background
+6. CONTEXT: Include ground line/foundation, clean light sky background
 7. STYLE: Professional corporate rendering, photorealistic but clean
 8. COMPOSITION: Center the building in frame, leave space around edges
 

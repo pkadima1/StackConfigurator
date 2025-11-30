@@ -9,7 +9,7 @@
 /**********************
  * DOCUMENT SETTINGS
  **********************/
-const IMAGE_MAX_WIDTH = 580; // Larger image for better visual impact and building detail
+const IMAGE_MAX_WIDTH = 350; // Reduced size to ensure single-page PDF fit
 
 /**********************
  * PDF GENERATION

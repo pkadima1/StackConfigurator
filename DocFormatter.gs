@@ -71,6 +71,8 @@ function isSectionHeader_(text) {
     /^Totals:/i,
     /^Building Image$/i,
     /^Building Image:/i,
+    /^Building Illustrative Image$/i,
+    /^Building Illustrative Image:/i,
     /^Building Visualization$/i,
     /^Summary$/i,
     /^Summary:/i
@@ -97,6 +99,9 @@ function isTotalsSection_(paragraph) {
  */
 function formatSectionHeader_(paragraph) {
   try {
+    const text = paragraph.getText().trim();
+    const isImageHeader = /^Building (Illustrative )?Image/i.test(text);
+    
     // Use Google Docs Heading 2 style (creates clear document structure)
     paragraph.setHeading(DocumentApp.ParagraphHeading.HEADING2);
     
@@ -106,15 +111,22 @@ function formatSectionHeader_(paragraph) {
     // Heading 2 is bold by default, but ensure it
     paragraph.setBold(true);
     
-    // Clean spacing: space before for section separation, minimal after
-    paragraph.setSpacingBefore(SPACING_BEFORE_HEADING);
-    paragraph.setSpacingAfter(SPACING_AFTER_HEADING);
+    // Special spacing for "Building Illustrative Image" header
+    if (isImageHeader) {
+      // Add extra spacing below for better UX readability
+      paragraph.setSpacingBefore(SPACING_BEFORE_HEADING);
+      paragraph.setSpacingAfter(SPACING_AFTER_HEADING + 6); // Extra 6pt spacing below
+    } else {
+      // Normal spacing for other headers
+      paragraph.setSpacingBefore(SPACING_BEFORE_HEADING);
+      paragraph.setSpacingAfter(SPACING_AFTER_HEADING);
+    }
     
     // Left-aligned for clean, professional look
     paragraph.setAlignment(DocumentApp.ParagraphAlignment.LEFT);
     
-    // Ensure consistent line spacing
-    paragraph.setLineSpacing(2.15); // Slightly increased for readability
+    // Ensure consistent line spacing (reduced for single-page fit)
+    paragraph.setLineSpacing(1.0); // Compact line spacing
   } catch (e) {
     Logger.log('Could not format section header: ' + e.message);
   }
@@ -132,10 +144,14 @@ function formatTotalsSection_(paragraph) {
     // Set readable font size
     paragraph.setFontSize(FONT_SIZE_TOTALS);
     
-    // Format totals with bold labels for clarity
+    // Format totals with bold and green color (brand color #0B6A53)
     const text = paragraph.getText();
     if (text.match(/^Total (Cost|Sales|Price|Weight)/i)) {
       paragraph.setBold(true);
+      
+      // Set text color to brand green (#0B6A53)
+      const textRange = paragraph.editAsText();
+      textRange.setForegroundColor('#0B6A53'); // Brand green color matching logo
     }
     
     // Simple spacing: minimal before, normal after

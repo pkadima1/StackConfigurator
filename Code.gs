@@ -28,6 +28,8 @@
 function onOpen() {
   const ui = SpreadsheetApp.getUi();
   const menu = ui.createMenu('Stack Modular 🏗️')
+    .addItem('🎨 Open Configurator UI', 'showConfiguratorUI')
+    .addSeparator()
     .addItem('📄 Generate PDF (Standard)', 'generateBuildingPdfStandard')
     .addSeparator();
   
@@ -138,23 +140,59 @@ function generateBuildingPdf_(useGemini) {
     // 4. Generate the Doc + PDF
     const pdfFile = createPdfFromTemplate_(buildingName, lineItems, totals, imageBlob);
 
-    ui.showSidebar(HtmlService.createHtmlOutput('<p>✅ Complete!</p>').setHeight(30));
-    
     const successMessage = useGemini && imageBlob ? 
       'PDF generated with Premium AI visualization!' :
       'PDF generated with Standard visualization!';
     
-    ui.alert(
-      'Success! ' + successMessage,
-      `Report: ${pdfFile.getName()}\nLocation: ${pdfFile.getUrl()}`,
-      ui.ButtonSet.OK
-    );
+    // Show success message with clickable PDF link in sidebar
+    const pdfUrl = pdfFile.getUrl();
+    const pdfName = pdfFile.getName();
+    const htmlContent = `
+      <div style="padding: 20px; font-family: Arial, sans-serif;">
+        <h2 style="color: #0B6A53; margin-top: 0;">✅ Success!</h2>
+        <p style="color: #1F2933; margin-bottom: 20px;">${successMessage}</p>
+        <a href="${pdfUrl}" target="_blank" style="
+          display: inline-block;
+          padding: 12px 24px;
+          background: #0B6A53;
+          color: white;
+          text-decoration: none;
+          border-radius: 6px;
+          font-weight: 600;
+          font-size: 14px;
+          box-shadow: 0 2px 4px rgba(11, 106, 83, 0.2);
+          transition: all 0.3s;
+        " onmouseover="this.style.background='#0D8A6B'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(11, 106, 83, 0.3)';" 
+           onmouseout="this.style.background='#0B6A53'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(11, 106, 83, 0.2)';">
+          📄 Open PDF: ${pdfName}
+        </a>
+        <p style="color: #64748B; font-size: 12px; margin-top: 15px;">
+          Click the button above to open your PDF in a new tab.
+        </p>
+      </div>
+    `;
+    
+    ui.showSidebar(HtmlService.createHtmlOutput(htmlContent).setWidth(400).setHeight(200));
 
   } catch (e) {
     // Centralized error handling
     Logger.log('ERROR in generateBuildingPdf_: ' + e.message);
     Logger.log('Stack trace: ' + e.stack);
-    ui.alert('ERROR: PDF Generation Failed', e.message, ui.ButtonSet.OK);
+    
+    // Provide user-friendly error messages for common issues
+    let errorMessage = e.message;
+    if (e.message && e.message.includes('Limit Exceeded') && e.message.includes('Drive')) {
+      errorMessage = 'Google Drive storage is full.\n\n' +
+        'To fix this:\n' +
+        '1. Free up space in Google Drive\n' +
+        '2. Delete old files or empty Trash\n' +
+        '3. Or upgrade your Google storage plan\n\n' +
+        'The script needs space to create:\n' +
+        '- A temporary document copy\n' +
+        '- The final PDF file';
+    }
+    
+    ui.alert('ERROR: PDF Generation Failed', errorMessage, ui.ButtonSet.OK);
   }
 }
 
@@ -274,4 +312,202 @@ function testGeminiConnectionDirect() {
   }
   
   return success;
+}
+
+/**********************
+ * CONFIGURATOR UI FUNCTIONS
+ **********************/
+
+/**
+ * Opens the Configurator UI sidebar for easy input.
+ * This provides a user-friendly interface for entering building data.
+ */
+function showConfiguratorUI() {
+  const html = HtmlService.createHtmlOutputFromFile('UI')
+    .setWidth(400)
+    .setHeight(600)
+    .setTitle('Stack Modular Configurator');
+  
+  SpreadsheetApp.getUi().showSidebar(html);
+}
+
+/**
+ * Loads current input data from the Input sheet.
+ * Called by the UI to populate the form with existing values.
+ * @returns {Object} Object with buildingName and module quantities
+ */
+function loadCurrentInputData() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const inputSheet = ss.getSheetByName(INPUT_SHEET);
+    
+    if (!inputSheet) {
+      return {
+        buildingName: '',
+        moduleA: 0,
+        moduleB: 0,
+        moduleC: 0,
+        moduleD: 0,
+        moduleE: 0
+      };
+    }
+    
+    // Read building name from B1
+    const buildingName = inputSheet.getRange(INPUT_BUILDING_NAME_CELL).getValue() || '';
+    
+    // Read quantities from row 4, columns A-E
+    const qtyRange = inputSheet.getRange(`${INPUT_QUANTITY_COLUMNS[0]}${INPUT_QUANTITY_ROW}:${INPUT_QUANTITY_COLUMNS[INPUT_QUANTITY_COLUMNS.length - 1]}${INPUT_QUANTITY_ROW}`);
+    const qtyRow = qtyRange.getValues()[0];
+    
+    return {
+      buildingName: String(buildingName),
+      moduleA: Number(qtyRow[0]) || 0,
+      moduleB: Number(qtyRow[1]) || 0,
+      moduleC: Number(qtyRow[2]) || 0,
+      moduleD: Number(qtyRow[3]) || 0,
+      moduleE: Number(qtyRow[4]) || 0
+    };
+  } catch (e) {
+    Logger.log('Error loading input data: ' + e.message);
+    return {
+      buildingName: '',
+      moduleA: 0,
+      moduleB: 0,
+      moduleC: 0,
+      moduleD: 0,
+      moduleE: 0
+    };
+  }
+}
+
+/**
+ * Saves input data to the sheet and generates PDF.
+ * Called by the UI when user clicks Generate PDF button.
+ * @param {Object} formData - Object with buildingName and module quantities
+ * @param {boolean} usePremium - Whether to use Premium AI generation
+ * @returns {Object} Result object with success status and message
+ */
+function saveInputDataAndGeneratePDF(formData, usePremium) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const inputSheet = ss.getSheetByName(INPUT_SHEET);
+    
+    if (!inputSheet) {
+      throw new Error(`Input sheet not found: ${INPUT_SHEET}`);
+    }
+    
+    // Validate inputs
+    const buildingName = String(formData.buildingName || '').trim();
+    if (!buildingName) {
+      throw new Error('Building name cannot be empty');
+    }
+    
+    const quantities = [
+      Number(formData.moduleA) || 0,
+      Number(formData.moduleB) || 0,
+      Number(formData.moduleC) || 0,
+      Number(formData.moduleD) || 0,
+      Number(formData.moduleE) || 0
+    ];
+    
+    // Validate quantities
+    for (let i = 0; i < quantities.length; i++) {
+      if (quantities[i] < 0 || quantities[i] > MAX_MODULE_QUANTITY) {
+        throw new Error(`Module ${MODULE_TYPES[i]} quantity must be between 0 and ${MAX_MODULE_QUANTITY}`);
+      }
+    }
+    
+    // Check if at least one module has quantity > 0
+    const totalModules = quantities.reduce((sum, qty) => sum + qty, 0);
+    if (totalModules === 0) {
+      throw new Error('Please enter at least one module quantity (greater than 0)');
+    }
+    
+    // Save to sheet
+    inputSheet.getRange(INPUT_BUILDING_NAME_CELL).setValue(buildingName);
+    
+    for (let i = 0; i < quantities.length; i++) {
+      const col = INPUT_QUANTITY_COLUMNS[i];
+      inputSheet.getRange(`${col}${INPUT_QUANTITY_ROW}`).setValue(quantities[i]);
+    }
+    
+    // Generate PDF using existing function
+    // We'll call the internal logic directly to avoid UI alerts
+    try {
+      // 1. Parse modules from saved data
+      const modules = [];
+      quantities.forEach((qty, i) => {
+        if (qty > 0 && qty <= MAX_MODULE_QUANTITY) {
+          modules.push({ type: MODULE_TYPES[i], qty: qty });
+        }
+      });
+      
+      // 2. Read config & compute totals
+      const configMap = getModuleConfigMap_(ss);
+      const { lineItems, totals } = computeTotals_(modules, configMap);
+      
+      // 3. Create the building image
+      const renderMode = usePremium ? 'Premium AI' : 'Standard';
+      Logger.log('Rendering mode: ' + renderMode);
+      
+      let imageBlob = null;
+      
+      // Try Gemini first if requested
+      if (usePremium) {
+        Logger.log('Attempting Gemini AI image generation...');
+        imageBlob = generateBuildingImageWithGemini_(modules, buildingName);
+        
+        if (!imageBlob) {
+          Logger.log('Gemini failed, falling back to Google Slides');
+        }
+      }
+      
+      // Fallback to Slides if Gemini not used or failed
+      if (!imageBlob) {
+        Logger.log('Using Google Slides for image generation');
+        imageBlob = createBuildingImageBlob_(modules);
+      }
+      
+      // 4. Generate the Doc + PDF
+      const pdfFile = createPdfFromTemplate_(buildingName, lineItems, totals, imageBlob);
+      
+      const mode = usePremium && imageBlob ? 'Premium AI' : 'Standard';
+      return {
+        success: true,
+        message: `PDF generated successfully using ${mode} mode!`,
+        pdfUrl: pdfFile.getUrl(),
+        pdfName: pdfFile.getName()
+      };
+      
+    } catch (pdfError) {
+      Logger.log('Error generating PDF: ' + pdfError.message);
+      
+      // Provide user-friendly error messages
+      let errorMsg = pdfError.message;
+      if (pdfError.message && pdfError.message.includes('Limit Exceeded') && pdfError.message.includes('Drive')) {
+        errorMsg = 'Google Drive storage is full. Please free up space or upgrade your storage plan.';
+      }
+      
+      throw new Error('PDF generation failed: ' + errorMsg);
+    }
+    
+  } catch (e) {
+    Logger.log('Error in saveInputDataAndGeneratePDF: ' + e.message);
+    Logger.log('Stack trace: ' + e.stack);
+    
+    // Provide user-friendly error messages
+    let errorMsg = e.message;
+    if (e.message && e.message.includes('Limit Exceeded') && e.message.includes('Drive')) {
+      errorMsg = 'Google Drive storage is full.\n\n' +
+        'Solutions:\n' +
+        '• Free up space in Google Drive\n' +
+        '• Delete old files or empty Trash\n' +
+        '• Upgrade your Google storage plan';
+    }
+    
+    return {
+      success: false,
+      error: errorMsg
+    };
+  }
 }
